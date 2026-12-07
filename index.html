@@ -849,7 +849,7 @@ function routines(){return memo('rt',()=>{const m=energyModel(),out=[],mean=a=>a
  const wh=S.workouts.filter(w=>w.start>0).slice(-20).map(w=>{const d=new Date(w.start);return d.getHours()+d.getMinutes()/60});
  if(wh.length>=3)out.push({ic:'🏋️',n:'Dein Training',h:mean(wh),want:'peak2',hint:'meist'});
  const fh=(S.focusLog||[]).slice(-30).map(x=>x.h).filter(x=>x!=null);if(fh.length>=3)out.push({ic:'🎯',n:'Deine Fokus-Sessions',h:mean(fh),want:'peak',hint:'meist'});
- const td=['So','Mo','Di','Mi','Do','Fr','Sa'][new Date().getDay()];(S.plan[td]||[]).filter(e=>hm2h(e.time)!=null).forEach(e=>out.push({ic:'📌',n:e.text,h:hm2h(e.time),want:'peak',hint:'heute'}));
+ const td=['So','Mo','Di','Mi','Do','Fr','Sa'][new Date().getDay()];(S.plan[td]||[]).concat(S.plan[T()]||[]).filter(e=>hm2h(e.time)!=null).forEach(e=>out.push({ic:'📌',n:e.text,h:hm2h(e.time),want:'peak',hint:'heute'}));
  const mx=Math.max(...m.pts.map(p=>p[1]));
  return out.map(r=>{let t=r.h-m.W;if(t<-4)t+=24;const e=t>=0&&t<=m.len?m.E(t):null,ph=phaseAt(m,t),best=m.phases.find(p=>p.id===r.want);return Object.assign(r,{t,e,rel:e==null?0:e/mx,ph,best})})})}
 function energyCard(){const m=energyModel(),w=cwFor(false),H=200,pl=8,pr=8,pt=30,pb=34,pw=w-pl-pr,ph=H-pt-pb;
@@ -1580,7 +1580,7 @@ const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 function ttLessons(d){const t=ttS(),out=[];t.per.forEach((p,i)=>{const c=ttCell(d,i);if(!c)return;const s=ttSub(c.s),r=ttRoom(c),last=out[out.length-1];
   if(last&&last.sid===s.id&&last.r===r&&last.pi===i-1){last.t=p.t;last.pi=i;last.n++;return}out.push({sid:s.id,name:s.n,r,f:p.f,t:p.t,p0:i,pi:i,n:1})});return out}
 function dayItems(d){const L=ttLessons(d).map(x=>({time:x.f,end:x.t,text:x.name+(x.n>1?' (Doppelstunde)':'')+(x.r?' · '+x.r:''),kind:'lesson'}));
- const P=(S.plan[d]||[]).map(e=>({time:e.time||'',text:e.text,kind:'event',id:e.id}));return L.concat(P).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}
+ const P=(S.plan[d]||[]).concat(d===DP_WD[wdi(T())]?S.plan[T()]||[]:[]).map(e=>({time:e.time||'',text:e.text,kind:'event',id:e.id}));return L.concat(P).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}
 function ttNow(){const d=ttTd(),m=nowM(),L=ttLessons(d);const cur=L.find(x=>hm2m(x.f)<=m&&m<hm2m(x.t)),nx=L.find(x=>hm2m(x.f)>m);return{d,m,L,cur,nx}}
 function ttNowLine(){if(!ttHas())return '';const {cur,nx,L,m}=ttNow();
  if(cur)return 'Jetzt: '+cur.name+(cur.r?' · '+cur.r:'')+' · noch '+(hm2m(cur.t)-m)+' Min';
@@ -1926,7 +1926,7 @@ function dpBlocks(k){const wd=DP_WD[wdi(k)],out=[];
  out.push({cat:'sleep',name:'Schlaf',f:0,t:wk});
  const bed=wn-need+1440;out.push({cat:'sleep',name:'Schlaf',f:Math.min(1440,Math.max(wk+60,bed)),t:1440});
  ttLessons(wd).forEach(x=>{const f=hm2m(x.f),t=hm2m(x.t);if(f!=null&&t>f)out.push({cat:'school',name:x.name+(x.r?' · '+x.r:''),f,t,col:ttCol(ttSub(x.sid))[2]})});
- (S.plan[wd]||[]).forEach(e=>{const f=hm2m(e.time);if(f==null)return;const d=Math.max(15,+e.dur||90);out.push({cat:'event',name:e.text,f,t:Math.min(1440,f+d),id:e.id,wd})});
+ [[wd,0],[k,1]].forEach(([pk,one])=>(S.plan[pk]||[]).forEach(e=>{const f=hm2m(e.time);if(f==null)return;const d=Math.max(15,+e.dur||90);out.push({cat:'event',name:e.text,f,t:Math.min(1440,f+d),id:e.id,wd:pk,one})}));
  (S.workouts||[]).filter(w=>w.date===k&&w.start&&w.end).forEach(w=>{const a=new Date(w.start),f=a.getHours()*60+a.getMinutes(),d=Math.max(15,Math.round((w.end-w.start)/6e4));out.push({cat:'gym',name:w.name||'Training',f,t:Math.min(1440,f+d)})});
  return out.filter(b=>b.t>b.f).sort((a,b)=>a.f-b.f)}
 const dpDur=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?' '+String(r).padStart(2,'0')+'m':'')):r+'m'};
@@ -1962,8 +1962,8 @@ function dpOrbit(k,bl){const isT=k===T(),nm=nowM(),tot=dpTotals(bl),cx=150,cy=15
  <div><div class='lbl mb-2'>Geplant</div><ul class='space-y-2'>${leg}</ul></div></div></div>`}
 function dpAgenda(k,bl){const wd=DP_WD[wdi(k)],isT=k===T(),nm=nowM(),items=bl.filter(b=>b.cat!=='sleep');
  return `<div class='card mb-4'><div class='flex items-baseline justify-between mb-2'><div class='font-semibold'>Ablauf</div><span class='text-xs' style='color:var(--mut)'>${items.length} Blöcke</span></div>
- <ul>${items.map(b=>{const c=b.col&&b.cat==='school'?b.col:DP_CAT[b.cat][1],live=isT&&b.f<=nm&&nm<b.t;return `<li class='flex items-center gap-3 py-2' style='border-top:1px solid var(--line);${isT&&b.t<=nm?'opacity:.45':''}'><i style='width:10px;height:10px;border-radius:99px;background:${c};flex:none'></i><span class='text-xs tabular-nums' style='color:var(--mut);min-width:86px'>${m2hm(b.f)}–${m2hm(b.t%1440)}</span><span class='text-sm flex-1 min-w-0 truncate'>${esc(b.name)}</span>${live?`<span class='pill' style='background:#111;color:#fff;border-color:#111'>jetzt</span>`:''}${b.cat==='event'?`<button data-act='planDel' data-arg='${b.wd}|${b.id}' class='x' aria-label='Termin löschen'>✕</button>`:''}</li>`}).join('')||`<li class='text-sm py-2' style='color:var(--mut)'>Nichts geplant. Trag unten einen Termin ein.</li>`}</ul>
- <form data-form='plan' class='grid grid-cols-2 md:grid-cols-[110px_110px_1fr_auto] gap-2 mt-3'><input type='hidden' name='d' value='${wd}'><input name='t' type='time' class='inp' aria-label='Start' required><select name='u' class='inp' aria-label='Dauer'>${[[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'1,5 Std'],[120,'2 Std'],[180,'3 Std']].map(([v,l])=>`<option value='${v}' ${v===90?'selected':''}>${l}</option>`).join('')}</select><input name='x' class='inp col-span-2 md:col-span-1' placeholder='Termin jeden ${WDL[wdi(k)]}, z. B. Fußball' autocomplete='off' aria-label='Termin'><button class='btn col-span-2 md:col-span-1'>Hinzufügen</button></form></div>`}
+ <ul>${items.map(b=>{const c=b.col&&b.cat==='school'?b.col:DP_CAT[b.cat][1],live=isT&&b.f<=nm&&nm<b.t;return `<li class='flex items-center gap-3 py-2' style='border-top:1px solid var(--line);${isT&&b.t<=nm?'opacity:.45':''}'><i style='width:10px;height:10px;border-radius:99px;background:${c};flex:none'></i><span class='text-xs tabular-nums' style='color:var(--mut);min-width:86px'>${m2hm(b.f)}–${m2hm(b.t%1440)}</span><span class='text-sm flex-1 min-w-0 truncate'>${esc(b.name)}${b.cat==='event'?` <span class='text-[10px] ml-1' style='color:var(--mut)' title='${b.one?'Einmaliger Termin':'Wöchentlicher Termin'}'>${b.one?'einmalig':'↻ wöchentlich'}</span>`:''}</span>${live?`<span class='pill' style='background:#111;color:#fff;border-color:#111'>jetzt</span>`:''}${b.cat==='event'?`<button data-act='planDel' data-arg='${b.wd}|${b.id}' class='x' aria-label='Termin löschen'>✕</button>`:''}</li>`}).join('')||`<li class='text-sm py-2' style='color:var(--mut)'>Nichts geplant. Trag unten einen Termin ein.</li>`}</ul>
+ <form data-form='plan' class='grid grid-cols-2 md:grid-cols-[110px_110px_150px_1fr_auto] gap-2 mt-3'><input name='t' type='time' class='inp' aria-label='Start' required><select name='u' class='inp' aria-label='Dauer'>${[[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'1,5 Std'],[120,'2 Std'],[180,'3 Std']].map(([v,l])=>`<option value='${v}' ${v===90?'selected':''}>${l}</option>`).join('')}</select><select name='d' class='inp col-span-2 md:col-span-1' aria-label='Wiederholung'><option value='${k}' selected>Nur am ${kd(k).getDate()}.${kd(k).getMonth()+1}.</option><option value='${wd}'>Jeden ${WDL[wdi(k)]}</option></select><input name='x' class='inp col-span-2 md:col-span-1' placeholder='Termin, z. B. Arzt oder Fußball' autocomplete='off' aria-label='Termin'><button class='btn col-span-2 md:col-span-1'>Hinzufügen</button></form></div>`}
 function dpView(){const k=tp.day||T(),bl=dpBlocks(k);return dpWeek()+dpTimeline(k,bl)+dpOrbit(k,bl)+dpAgenda(k,bl)}
 setInterval(()=>{const a=document.activeElement;if(S.tab==='plan'&&tp.seg==='day'&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))&&!document.hidden)render()},60000);
 
@@ -1988,7 +1988,7 @@ const act={
  todoToggle(id){const t=S.todos.find(x=>x.id===id);if(t){t.done=!t.done;t.doneAt=t.done?T():null}commit()},
  todoDel(id){S.todos=S.todos.filter(x=>x.id!==id);commit()},
  gymDel(id){S.gym=S.gym.filter(x=>x.id!==id);commit()},
- planDel(a){const [d,id]=a.split("|");S.plan[d]=S.plan[d].filter(x=>x.id!==id);commit()}
+ planDel(a){const [d,id]=a.split("|");S.plan[d]=(S.plan[d]||[]).filter(x=>x.id!==id);if(/^\d{4}-/.test(d)&&!S.plan[d].length)delete S.plan[d];commit()}
 };
 const addTodo=t=>{S.todos.unshift({id:uid(),text:t,done:false,created:T()})};
 
