@@ -172,14 +172,52 @@ td{padding:10px;border-top:1px solid #edf0f4;font-size:14px}
 .ttsubj [data-tts=n]{flex:1 1 140px}.ttsubj [data-tts=ab]{flex:0 0 76px}.ttsubj [data-tts=r]{flex:0 0 84px}.ttsubj [data-tts=l]{flex:1 1 120px}.ttsubj>div{margin-left:auto}
 .ttsw{width:40px;height:40px;border-radius:12px;border:1.5px solid;font-size:11px;font-weight:700;flex:none}
 .ttdrop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px;border:1.5px dashed #fdba74;background:#fff7ed;border-radius:18px;cursor:pointer;text-align:center}.ttdrop:hover{background:#ffedd5}
+
+/* === Soft-Glass-Look (inspiriert vom Planner-Reel) === */
+:root{--bg:#ecebe8;--line:rgba(15,23,42,.06);--line2:#e4e2de;--in:#f4f3f1;--soft:#f1f0ed;--soft2:#e8e6e2;--g2:#111;--acc-d:#111;--ink:#111}
+body{background:radial-gradient(1200px 700px at 15% -10%,#f7f6f3 0,transparent 60%),radial-gradient(900px 600px at 100% 0,#f3f1ec 0,transparent 55%),var(--bg);background-attachment:fixed;letter-spacing:-.005em}
+::selection{background:#e6e3dc}
+.card{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:22px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 1px 2px rgba(17,17,17,.04),0 18px 40px -22px rgba(17,17,17,.18);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px)}
+.card .card{background:rgba(255,255,255,.85);border-radius:20px}
+.lbl{color:#8a8782;letter-spacing:.06em}
+.inp{background:var(--in);border:1px solid transparent;border-radius:14px}
+.inp:focus{background:#fff;border-color:#d6d3cd;box-shadow:0 0 0 4px rgba(17,17,17,.06)}
+.btn{background:#111;color:#fff;border-radius:99px;padding:10px 18px;box-shadow:0 8px 18px -10px rgba(17,17,17,.55)}
+.btn:hover{background:#2a2a2a}
+.ghost{background:rgba(255,255,255,.8);border:1px solid #e4e2de;border-radius:99px}
+.ghost:hover{background:#fff;border-color:#d6d3cd}
+.bar{background:rgba(17,17,17,.07)}
+.chk.on,.gok.on{background:#4caf6e;border-color:#4caf6e}
+.chk{border-radius:99px}
+.chipb{background:rgba(255,255,255,.8);border-color:#e4e2de;color:#444}
+.chipb.on{background:#111;border-color:#111;color:#fff}
+.gstep{color:#111}
+#sync{background:rgba(255,255,255,.8);border-color:#e4e2de}
+.bottom{background:rgba(255,255,255,.78);border-top:1px solid rgba(17,17,17,.06)}
+.bottom button.on{color:#111}
+td{border-top-color:rgba(17,17,17,.06)}
+.logo{background:linear-gradient(135deg,#ffb36b,#f97316 55%,#5fb37a)!important;border-radius:99px!important;box-shadow:0 6px 14px -6px rgba(17,17,17,.4)!important}
+header.top{background:rgba(236,235,232,.7)!important;border-bottom:0!important}
+@media (min-width:768px){
+ aside.pills{top:calc(10px + env(safe-area-inset-top,0px))!important;left:50%!important;transform:translateX(-50%);bottom:auto!important;width:auto!important;max-width:calc(100vw - 340px);flex-direction:row!important;align-items:center;gap:6px!important;padding:6px!important;border-radius:99px;background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 10px 30px -16px rgba(17,17,17,.25);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);z-index:45;overflow-x:auto;scrollbar-width:none}
+ aside.pills>div:first-child{margin:0!important;padding:0 4px!important}
+ aside.pills>div:first-child b{display:none}
+ aside.pills #side{flex-direction:row!important;gap:2px!important}
+ aside.pills .nav{width:auto;padding:8px 14px;border-radius:99px;font-size:13px;white-space:nowrap;color:#555}
+ aside.pills .nav svg{display:none}
+ aside.pills .nav:hover{background:rgba(17,17,17,.05);color:#111}
+ aside.pills .nav.on{background:#111;color:#fff}
+ .md\:ml-56{margin-left:0!important}
+ header.top>div{height:68px!important;max-width:none!important}
+}
 </style>
 </head>
 <body>
-<aside class="hidden md:flex fixed left-0 top-0 bottom-0 w-56 flex-col gap-1 p-4" style="background:#fff;border-right:1px solid var(--line);padding-top:calc(16px + env(safe-area-inset-top,0px))">
-  <div class="flex items-center gap-2 px-2 mb-6"><span class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold" style="background:linear-gradient(135deg,#fb923c,#ea580c);box-shadow:0 6px 14px -6px rgba(234,88,12,.7)">L</span><b class="text-[15px] font-semibold tracking-tight">Life OS</b></div>
+<aside class="pills hidden md:flex fixed left-0 top-0 bottom-0 w-56 flex-col gap-1 p-4" style="background:#fff;border-right:1px solid var(--line);padding-top:calc(16px + env(safe-area-inset-top,0px))">
+  <div class="flex items-center gap-2 px-2 mb-6"><span class="logo w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold" style="background:linear-gradient(135deg,#fb923c,#ea580c);box-shadow:0 6px 14px -6px rgba(234,88,12,.7)">L</span><b class="text-[15px] font-semibold tracking-tight">Life OS</b></div>
   <div id="side" class="flex flex-col gap-1"></div>
 </aside>
-<header class="md:ml-56 sticky top-0 z-30" style="background:rgba(244,245,247,.82);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--line)"><div class="max-w-5xl mx-auto px-4 md:px-8 flex items-center justify-between" style="height:52px"><div class="md:hidden flex items-center gap-2"><span class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold" style="background:linear-gradient(135deg,#fb923c,#ea580c);box-shadow:0 6px 14px -6px rgba(234,88,12,.7)">L</span><b class="text-[15px] font-semibold tracking-tight">Life OS</b></div><div class="hidden md:block lbl">Dein Life OS</div><button id="sync" data-act="syncNow" aria-label="Sync-Status"><span>💾</span><span>Nur lokal</span></button></div></header>
+<header class="top md:ml-56 sticky top-0 z-30" style="background:rgba(244,245,247,.82);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--line)"><div class="max-w-5xl mx-auto px-4 md:px-8 flex items-center justify-between" style="height:52px"><div class="md:hidden flex items-center gap-2"><span class="logo w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold" style="background:linear-gradient(135deg,#fb923c,#ea580c);box-shadow:0 6px 14px -6px rgba(234,88,12,.7)">L</span><b class="text-[15px] font-semibold tracking-tight">Life OS</b></div><div class="hidden md:block lbl">Dein Life OS</div><button id="sync" data-act="syncNow" aria-label="Sync-Status"><span>💾</span><span>Nur lokal</span></button></div></header>
 <main class="md:ml-56 px-4 md:px-8 pt-5 pb-28 md:pb-10 max-w-5xl mx-auto"><div id="view"></div></main>
 <nav class="bottom md:hidden" id="bottom"></nav>
 <div id="toast"></div>
@@ -1863,7 +1901,7 @@ return `<h1 class='text-2xl font-semibold mb-6'>Fokus &amp; Mind</h1>${energyCar
 function render(){
   if(!views[S.tab]||!TABS.some(t=>t[0]===S.tab))S.tab='dash';
   MEMO={};hideTip();const ow=document.querySelector('.hmwrap'),osl=ow?ow.scrollLeft:null;
-  document.getElementById("side").innerHTML=TABS.map(t=>`<button data-act="tab" data-arg="${t[0]}" class="nav ${S.tab===t[0]?"on":""}">${ico(t[2])}${t[1]}</button>`).join("");
+  document.getElementById("side").innerHTML=TABS.map(t=>`<button data-act="tab" data-arg="${t[0]}" class="nav ${S.tab===t[0]?"on":""}">${ico(t[2])}${({dash:"Heute",goals:"Ziele & Geld",focus:"Mind"})[t[0]]||t[1]}</button>`).join("");
   document.getElementById("bottom").innerHTML=TABS.map(t=>`<button data-act="tab" data-arg="${t[0]}" class="${S.tab===t[0]?"on":""}" aria-label="${t[1]}">${ico(t[2])}${t[3]||t[1]}</button>`).join("");
   document.getElementById("view").innerHTML=views[S.tab]();
   if(S.tab==='plan')pdInit();
