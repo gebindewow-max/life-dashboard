@@ -210,6 +210,24 @@ header.top{background:rgba(236,235,232,.7)!important;border-bottom:0!important}
  .md\:ml-56{margin-left:0!important}
  header.top>div{height:68px!important;max-width:none!important}
 }
+/* Tagesplan */
+.dpwk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dpd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;border-radius:18px;background:rgba(255,255,255,.75);border:1px solid #ebe9e5;color:#222;transition:.15s}
+.dpd:hover{background:#fff}
+.dpd.td{border-color:#111}
+.dpd.on{background:#111;color:#fff;border-color:#111}
+.dptlw{overflow-x:auto;scrollbar-width:thin;margin:0 -4px;padding:0 4px 4px}
+.dptl{position:relative;min-width:680px;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(17,17,17,.045) 0 1px,transparent 1px calc(100%/6))}
+.dph{position:absolute;top:2px;font-size:10px;color:var(--mut);transform:translateX(4px)}
+.dpb{position:absolute;height:28px;border-radius:99px;background:color-mix(in srgb,var(--c) 78%,#fff);border:1px solid color-mix(in srgb,var(--c) 90%,#000 6%);display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;color:#2a2622;overflow:hidden;box-shadow:0 6px 14px -10px var(--c);min-width:8px}
+.dpb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpb.past{opacity:.5}
+.dpnow{position:absolute;top:16px;bottom:0;width:2px;background:#111;border-radius:2px}
+.dpnow::before{content:'';position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:99px;background:#111}
+.dpsvg{width:100%;max-width:330px;color:#111}
+.dpl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid #ecebe7}
+.dpl i{width:22px;height:22px;border-radius:8px;flex:none}
+.seg{background:rgba(17,17,17,.06)!important;border-radius:99px!important}.seg button{border-radius:99px!important}.seg button.on{background:#111!important;color:#fff!important;box-shadow:0 6px 14px -8px rgba(17,17,17,.6)!important}
 </style>
 </head>
 <body>
@@ -319,7 +337,7 @@ health(){
   </div>`;
 },
 plan(){
-  return planSeg()+(tp.seg==='week'?plannerCard():tp.seg==='todo'?`<div class="card"><div class="lbl mb-3">To-Do-Liste</div>${todoForm}<ul>${S.todos.map(todoRow).join("")||`<li class="text-sm py-2" style="color:var(--mut)">Keine Aufgaben.</li>`}</ul></div>`:ttView());
+  return planSeg()+(tp.seg==='day'?dpView():tp.seg==='week'?plannerCard():tp.seg==='todo'?`<div class="card"><div class="lbl mb-3">To-Do-Liste</div>${todoForm}<ul>${S.todos.map(todoRow).join("")||`<li class="text-sm py-2" style="color:var(--mut)">Keine Aufgaben.</li>`}</ul></div>`:ttView());
 }};
 
 /* ===== Wetter ===== */
@@ -1543,7 +1561,7 @@ const gySeg=()=>`<div class='flex items-center justify-between gap-3 mb-4 flex-w
 const TT_DAYS=[['Mo','Montag'],['Di','Dienstag'],['Mi','Mittwoch'],['Do','Donnerstag'],['Fr','Freitag']];
 const TT_PER=()=>[['08:00','08:45'],['08:50','09:35'],['09:55','10:40'],['10:45','11:30'],['11:50','12:35'],['12:40','13:25'],['13:30','14:15'],['14:20','15:05']].map(([f,t])=>({f,t}));
 const TT_COL=[['#ffedd5','#9a3412','#fb923c'],['#dbeafe','#1e40af','#60a5fa'],['#dcfce7','#166534','#4ade80'],['#ede9fe','#5b21b6','#a78bfa'],['#fce7f3','#9d174d','#f472b6'],['#fef9c3','#854d0e','#facc15'],['#ccfbf1','#115e59','#2dd4bf'],['#fee2e2','#991b1b','#f87171'],['#e0e7ff','#3730a3','#818cf8'],['#ecfccb','#3f6212','#a3e635'],['#cffafe','#155e75','#22d3ee'],['#e2e8f0','#334155','#94a3b8']];
-const tp={seg:'tt',sel:null,dbl:false,bulk:false,subjOpen:false,perOpen:false,sDel:'',ai:{busy:false,err:'',res:null,file:null,img:false}};
+const tp={seg:'day',day:'',sel:null,dbl:false,bulk:false,subjOpen:false,perOpen:false,sDel:'',ai:{busy:false,err:'',res:null,file:null,img:false}};
 const hm2m=x=>{const m=String(x||'').trim().match(/^(\d{1,2})[:.](\d{2})$/);return m&&+m[1]<24&&+m[2]<60?+m[1]*60+(+m[2]):null};
 const m2hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function ttS(){let t=S.tt;if(!t||typeof t!=='object')t=S.tt={per:TT_PER(),subj:[],cells:{}};if(!Array.isArray(t.per)||!t.per.length)t.per=TT_PER();if(!Array.isArray(t.subj))t.subj=[];if(!t.cells||typeof t.cells!=='object')t.cells={};return t}
@@ -1625,7 +1643,7 @@ function ttEventsCard(){const td=ttTd(),opts=[...TT_DAYS,['Sa','Samstag']];
   return `<div class='py-2'><div class='text-xs font-semibold mb-1' style='color:${d===td?'var(--g2)':'var(--mut)'}'>${dl}</div>${L.map(e=>`<div class='flex items-center gap-2 py-1 text-sm'><span class='text-xs tabular-nums' style='color:var(--g2);min-width:40px'>${esc(e.time||'')}</span><span class='flex-1 min-w-0' style='overflow-wrap:anywhere'>${esc(e.text)}</span><button data-act='planDel' data-arg='${d}|${e.id}' class='x' aria-label='Termin löschen'>✕</button></div>`).join('')}</div>`}).join('')||`<div class='text-sm py-1' style='color:var(--mut)'>Noch keine festen Termine.</div>`}</div></div>`}
 function ttView(){const has=ttHas();
  return `${has?ttToday():''}${has?ttGrid():''}${ttImportCard()}${has?'':ttGrid()}${ttSubjCard()}${ttPerCard()}${ttEventsCard()}${ttSheet()}`}
-const planSeg=()=>`<div class='flex items-center justify-between gap-3 mb-4 flex-wrap'><h1 class='text-2xl font-semibold'>Plan</h1><div class='seg w-full sm:w-auto' role='tablist'>${[['tt','🏫','Stundenplan','Stundenplan'],['week','✏️','Planer','Wochenplaner'],['todo','✅','Aufgaben','Aufgaben']].map(([k,e,sh,l])=>`<button data-act='planSeg' data-arg='${k}' role='tab' aria-selected='${tp.seg===k}' class='${tp.seg===k?'on':''}' style='flex:1 1 0;white-space:nowrap'><span class='hidden sm:inline'>${e} </span><span class='sm:hidden'>${sh}</span><span class='hidden sm:inline'>${l}</span></button>`).join('')}</div></div>`;
+const planSeg=()=>`<div class='flex items-center justify-between gap-3 mb-4 flex-wrap'><h1 class='text-2xl font-semibold'>Plan</h1><div class='seg w-full sm:w-auto' role='tablist'>${[['day','🌀','Tag','Tagesplan'],['tt','🏫','Stundenplan','Stundenplan'],['week','✏️','Planer','Wochenplaner'],['todo','✅','Aufgaben','Aufgaben']].map(([k,e,sh,l])=>`<button data-act='planSeg' data-arg='${k}' role='tab' aria-selected='${tp.seg===k}' class='${tp.seg===k?'on':''}' style='flex:1 1 0;white-space:nowrap'><span class='hidden sm:inline'>${e} </span><span class='sm:hidden'>${sh}</span><span class='hidden sm:inline'>${l}</span></button>`).join('')}</div></div>`;
 /* --- Aktionen --- */
 function ttSet(d,i,sid){const t=ttS(),r=(document.getElementById('ttRoomIn')||{}).value,room=String(r||'').trim().slice(0,12),dbl=!!(document.getElementById('ttDbl')||{}).checked;
  const put=j=>{if(j<t.per.length)t.cells[d+'|'+j]={s:sid,r:room}};put(i);if(dbl)put(i+1);tp.dbl=false;tp.sel=null;const s=ttSub(sid);commit((s?s.n:'Fach')+' eingetragen'+(dbl?' · Doppelstunde':''))}
@@ -1656,7 +1674,9 @@ Regeln:
  catch(e){const c=e&&e.code;ai.err=c==='empty'?'Darin konnte ich keinen Stundenplan erkennen. Probier ein schärferes Foto oder Text.':c==='rate_limited'?'Gerade zu viele Anfragen. Bitte gleich nochmal.':c==='image_rejected'?'Dieses Bildformat geht nicht. Nimm ein JPG oder PNG.':['not_granted','sampling_disabled','capability_disabled','not_declared'].includes(c)?'Claude ist für diese Seite nicht freigegeben.':'Das hat nicht geklappt. Bitte nochmal versuchen.'}
  ai.busy=false;render()}
 const TTACT={
- planSeg(k){tp.seg=['tt','week','todo'].includes(k)?k:'tt';tp.sel=null;render();window.scrollTo(0,0)},
+ dpNav(n){tp.day=addD(tp.day||T(),+n);render()},
+ dpDay(k){tp.day=k===T()?'':k;render()},
+ planSeg(k){tp.seg=['day','tt','week','todo'].includes(k)?k:'day';tp.sel=null;render();window.scrollTo(0,0)},
  ttSel(a){tp.sel=a;const c=ttCell(...a.split('|'));tp.dbl=false;render();setTimeout(()=>{const el=document.querySelector('.ttsheet');if(el)el.focus&&el.focus()},30)},
  ttClose(){tp.sel=null;render()},
  ttPick(id){if(!tp.sel)return;const [d,i]=tp.sel.split('|');ttSet(d,+i,id)},
@@ -1898,6 +1918,55 @@ function moodCard(){const md=S.mood[T()],days=[...Array(14)].map((_,i)=>addD(T()
 views.focus=()=>{const C=2*Math.PI*70,fd=S.focus[T()]||{n:0,min:0},md=S.mood[T()],days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return dkey(d)});
 return `<h1 class='text-2xl font-semibold mb-6'>Fokus &amp; Mind</h1>${energyCard()}${dumpCard(true)}<div class='grid gap-4'><div class='card flex flex-col items-center'><div class='lbl'>${tm.mode==='focus'?'Fokus-Timer':'Pause'}</div><svg width='190' height='190' viewBox='0 0 180 180' class='my-3'><circle cx='90' cy='90' r='70' fill='none' stroke='#eef1f5' stroke-width='9'/><circle id='tmring' cx='90' cy='90' r='70' fill='none' stroke='#f97316' stroke-width='9' stroke-linecap='round' stroke-dasharray='${C}' stroke-dashoffset='${C*(1-tm.left/tmLen())}' transform='rotate(-90 90 90)' style=''/><text id='tmr' x='90' y='101' text-anchor='middle' fill='#0f172a' font-size='34' font-weight='600'>${mmss(tm.left)}</text></svg><div class='flex gap-2'><button data-act='tmToggle' class='btn'>${tm.run?'Pause':'Start'}</button><button data-act='tmReset' class='ghost'>Reset</button></div><div class='flex gap-2 mt-3'><button data-act='tmPreset' data-arg='25|5' class='ghost'>25 / 5</button><button data-act='tmPreset' data-arg='50|10' class='ghost'>50 / 10</button></div><div class='text-xs mt-4' style='color:var(--mut)'>Heute: ${fd.n} Sessions · ${fd.min} Min</div></div>
 </div>`};
+/* ===== Tagesplan: Timeline + Orbit + Woche (inspiriert vom Zeitplaner-Reel) ===== */
+const DP_CAT={sleep:['Schlaf','#b9a7f5'],school:['Schule','#f7b97a'],event:['Termine','#8fd0a4'],gym:['Training','#f39bb3']};
+const DP_WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+function dpBlocks(k){const wd=DP_WD[wdi(k)],out=[];
+ const ch=S.chrono||{},wk=hm2m((S.wake&&S.wake[k])||ch.wake||'07:00')??420,need=Math.round((+ch.need||8)*60),nk=addD(k,1),wn=hm2m((S.wake&&S.wake[nk])||ch.wake||'07:00')??420;
+ out.push({cat:'sleep',name:'Schlaf',f:0,t:wk});
+ const bed=wn-need+1440;out.push({cat:'sleep',name:'Schlaf',f:Math.min(1440,Math.max(wk+60,bed)),t:1440});
+ ttLessons(wd).forEach(x=>{const f=hm2m(x.f),t=hm2m(x.t);if(f!=null&&t>f)out.push({cat:'school',name:x.name+(x.r?' · '+x.r:''),f,t,col:ttCol(ttSub(x.sid))[2]})});
+ (S.plan[wd]||[]).forEach(e=>{const f=hm2m(e.time);if(f==null)return;const d=Math.max(15,+e.dur||90);out.push({cat:'event',name:e.text,f,t:Math.min(1440,f+d),id:e.id,wd})});
+ (S.workouts||[]).filter(w=>w.date===k&&w.start&&w.end).forEach(w=>{const a=new Date(w.start),f=a.getHours()*60+a.getMinutes(),d=Math.max(15,Math.round((w.end-w.start)/6e4));out.push({cat:'gym',name:w.name||'Training',f,t:Math.min(1440,f+d)})});
+ return out.filter(b=>b.t>b.f).sort((a,b)=>a.f-b.f)}
+const dpDur=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?' '+String(r).padStart(2,'0')+'m':'')):r+'m'};
+function dpTotals(bl){const o={};bl.forEach(b=>o[b.cat]=(o[b.cat]||0)+(b.t-b.f));return o}
+function dpArc(cx,cy,r,a0,a1){const p=a=>{const t=(a/1440)*2*Math.PI-Math.PI/2;return [cx+r*Math.cos(t),cy+r*Math.sin(t)]};if(a1-a0>=1439.9)a1=a0+1439.9;const [x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>720?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`}
+function dpWeek(){const sel=tp.day||T(),m0=monK(sel),tk=T();
+ return `<div class='card mb-4' style='padding:14px 16px'><div class='flex items-center justify-between gap-2 mb-3'><div class='flex items-center gap-2'><button data-act='dpNav' data-arg='-7' class='ghost' aria-label='Vorige Woche'>‹</button><b class='text-sm'>${dM(m0)} – ${dM(addD(m0,6))}</b><button data-act='dpNav' data-arg='7' class='ghost' aria-label='Nächste Woche'>›</button></div>${sel!==tk?`<button data-act='dpDay' data-arg='${tk}' class='ghost'>Heute</button>`:`<span class='lbl'>KW ${isoW(m0)}</span>`}</div>
+ <div class='dpwk'>${DP_WD.map((d,i)=>{const k=addD(m0,i),bl=dpBlocks(k).filter(b=>b.cat!=='sleep'),busy=sum(bl.map(b=>b.t-b.f)),p=Math.min(1,busy/600),C=2*Math.PI*15;
+  return `<button data-act='dpDay' data-arg='${k}' class='dpd ${k===sel?'on':''} ${k===tk?'td':''}'><span class='text-[11px] font-semibold'>${d}</span><svg viewBox='0 0 36 36' width='34' height='34'><circle cx='18' cy='18' r='15' fill='none' stroke='currentColor' stroke-opacity='.14' stroke-width='3.5'/><circle cx='18' cy='18' r='15' fill='none' stroke='url(#dpg)' stroke-width='3.5' stroke-linecap='round' stroke-dasharray='${(C*p).toFixed(1)} ${C.toFixed(1)}' transform='rotate(-90 18 18)'/><text x='18' y='22' text-anchor='middle' font-size='11' font-weight='700' fill='currentColor'>${kd(k).getDate()}</text></svg><span class='text-[10px] opacity-70'>${busy?dpDur(busy):'frei'}</span></button>`}).join('')}</div>
+ <svg width='0' height='0' style='position:absolute'><defs><linearGradient id='dpg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f7b97a'/><stop offset='.5' stop-color='#f39bb3'/><stop offset='1' stop-color='#b9a7f5'/></linearGradient></defs></svg></div>`}
+function dpTimeline(k,bl){const A=360,B=1440,W=B-A,isT=k===T(),nm=nowM(),lanes=[];
+ const vis=bl.map(b=>({...b,f:Math.max(A,b.f),t:Math.min(B,b.t)})).filter(b=>b.t>b.f);
+ vis.forEach(b=>{let L=lanes.findIndex(e=>e<=b.f);if(L<0){L=lanes.length;lanes.push(0)}lanes[L]=b.t;b.l=L});
+ const H=Math.max(1,lanes.length),pct=m=>((m-A)/W*100).toFixed(3);
+ return `<div class='card mb-4'><div class='flex items-baseline justify-between mb-3'><div><div class='font-semibold'>Timeline</div><div class='text-xs' style='color:var(--mut)'>${kd(k).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div></div><span class='lbl'>06 – 24 Uhr</span></div>
+ <div class='dptlw'><div class='dptl' style='height:${H*34+26}px'>${[6,9,12,15,18,21].map(h=>`<span class='dph' style='left:${pct(h*60)}%'>${String(h).padStart(2,'0')}:00</span>`).join('')}
+ ${vis.map(b=>{const c=b.col&&b.cat==='school'?b.col:DP_CAT[b.cat][1];return `<div class='dpb ${isT&&b.t<=nm?'past':''}' style='left:${pct(b.f)}%;width:${((b.t-b.f)/W*100).toFixed(3)}%;top:${22+b.l*34}px;--c:${c}' title='${esc(b.name)} · ${m2hm(b.f)}–${m2hm(b.t%1440)}'><span>${esc(b.name)}</span></div>`}).join('')}
+ ${isT&&nm>=A?`<div class='dpnow' style='left:${pct(nm)}%'></div>`:''}</div></div></div>`}
+function dpOrbit(k,bl){const isT=k===T(),nm=nowM(),tot=dpTotals(bl),cx=150,cy=150,R=118;
+ const cur=isT?bl.find(b=>b.f<=nm&&nm<b.t&&b.cat!=='sleep')||bl.find(b=>b.f<=nm&&nm<b.t):null,nx=isT?bl.find(b=>b.f>nm&&b.cat!=='sleep'):bl.find(b=>b.cat!=='sleep');
+ let big,sub,lab;if(cur){big=dpDur(cur.t-nm);lab=cur.name;sub='läuft noch'}else if(nx&&isT){big=dpDur(nx.f-nm);lab=nx.name;sub='bis '+m2hm(nx.f)}else{const p=sum(bl.filter(b=>b.cat!=='sleep').map(b=>b.t-b.f));big=dpDur(p);lab=p?'geplant':'Freier Tag';sub=nx?'Start '+m2hm(nx.f):''}
+ const ticks=Array.from({length:96},(_,i)=>{const a=i/96*2*Math.PI-Math.PI/2,r1=R+20,r2=R+(i%4?24:29);return `<line x1='${(cx+r1*Math.cos(a)).toFixed(1)}' y1='${(cy+r1*Math.sin(a)).toFixed(1)}' x2='${(cx+r2*Math.cos(a)).toFixed(1)}' y2='${(cy+r2*Math.sin(a)).toFixed(1)}' stroke='currentColor' stroke-opacity='${i%4?.18:.4}' stroke-width='1'/>`}).join('');
+ const lbl=[[0,'00'],[360,'06'],[720,'12'],[1080,'18']].map(([m,t])=>{const a=m/1440*2*Math.PI-Math.PI/2,r=R+42;return `<text x='${(cx+r*Math.cos(a)).toFixed(1)}' y='${(cy+r*Math.sin(a)+4).toFixed(1)}' text-anchor='middle' font-size='10' fill='currentColor' fill-opacity='.5'>${t}:00</text>`}).join('');
+ const arcs=bl.map(b=>{const c=b.col&&b.cat==='school'?b.col:DP_CAT[b.cat][1];return `<path d='${dpArc(cx,cy,R,b.f,b.t)}' stroke='${c}' stroke-width='16' fill='none' stroke-linecap='round' opacity='${isT&&b.t<=nm?.45:1}'><title>${esc(b.name)} · ${m2hm(b.f)}–${m2hm(b.t%1440)}</title></path>`}).join('');
+ const prog=isT?`<path d='${dpArc(cx,cy,R-22,0,Math.max(1,nm))}' stroke='#111' stroke-opacity='.75' stroke-width='3' fill='none' stroke-linecap='round'/>`:'';
+ const dot=isT?(()=>{const a=nm/1440*2*Math.PI-Math.PI/2;return `<circle cx='${(cx+R*Math.cos(a)).toFixed(1)}' cy='${(cy+R*Math.sin(a)).toFixed(1)}' r='7' fill='#fff' stroke='#111' stroke-width='3'/>`})():'';
+ const used=sum(Object.values(tot)),free=Math.max(0,1440-used);
+ const leg=Object.keys(DP_CAT).filter(c=>tot[c]).map(c=>`<li class='dpl'><i style='background:${DP_CAT[c][1]}'></i><div class='flex-1 min-w-0'><div class='text-sm font-semibold'>${DP_CAT[c][0]}</div><div class='text-xs' style='color:var(--mut)'>${dpDur(tot[c])} · ${Math.round(tot[c]/14.4)} %</div></div></li>`).join('')+`<li class='dpl'><i style='background:rgba(17,17,17,.1)'></i><div class='flex-1'><div class='text-sm font-semibold'>Frei</div><div class='text-xs' style='color:var(--mut)'>${dpDur(free)} · ${Math.round(free/14.4)} %</div></div></li>`;
+ return `<div class='card mb-4 dporb'><div class='flex items-baseline justify-between mb-2'><div><div class='font-semibold'>Orbit</div><div class='text-xs' style='color:var(--mut)'>Dein Tag als 24-Stunden-Ring</div></div>${isT?`<span class='pill' style='background:#111;color:#fff;border-color:#111'>● Live</span>`:''}</div>
+ <div class='grid md:grid-cols-[1fr_220px] gap-4 items-center'><div class='flex justify-center'><svg viewBox='0 0 300 300' class='dpsvg' role='img' aria-label='Tagesring'><circle cx='${cx}' cy='${cy}' r='${R}' fill='none' stroke='currentColor' stroke-opacity='.07' stroke-width='16'/>${ticks}${lbl}${arcs}${prog}${dot}
+ <circle cx='${cx}' cy='${cy}' r='78' fill='url(#dpc)'/><defs><radialGradient id='dpc'><stop offset='0' stop-color='#fff'/><stop offset='1' stop-color='#f4f2ee'/></radialGradient></defs>
+ <text x='${cx}' y='${cy-18}' text-anchor='middle' font-size='11' fill='currentColor' fill-opacity='.55'>${esc(String(lab).slice(0,22))}</text><text x='${cx}' y='${cy+12}' text-anchor='middle' font-size='30' font-weight='700' fill='currentColor' style='letter-spacing:-.02em'>${big}</text><text x='${cx}' y='${cy+32}' text-anchor='middle' font-size='11' fill='currentColor' fill-opacity='.55'>${esc(sub)}</text></svg></div>
+ <div><div class='lbl mb-2'>Geplant</div><ul class='space-y-2'>${leg}</ul></div></div></div>`}
+function dpAgenda(k,bl){const wd=DP_WD[wdi(k)],isT=k===T(),nm=nowM(),items=bl.filter(b=>b.cat!=='sleep');
+ return `<div class='card mb-4'><div class='flex items-baseline justify-between mb-2'><div class='font-semibold'>Ablauf</div><span class='text-xs' style='color:var(--mut)'>${items.length} Blöcke</span></div>
+ <ul>${items.map(b=>{const c=b.col&&b.cat==='school'?b.col:DP_CAT[b.cat][1],live=isT&&b.f<=nm&&nm<b.t;return `<li class='flex items-center gap-3 py-2' style='border-top:1px solid var(--line);${isT&&b.t<=nm?'opacity:.45':''}'><i style='width:10px;height:10px;border-radius:99px;background:${c};flex:none'></i><span class='text-xs tabular-nums' style='color:var(--mut);min-width:86px'>${m2hm(b.f)}–${m2hm(b.t%1440)}</span><span class='text-sm flex-1 min-w-0 truncate'>${esc(b.name)}</span>${live?`<span class='pill' style='background:#111;color:#fff;border-color:#111'>jetzt</span>`:''}${b.cat==='event'?`<button data-act='planDel' data-arg='${b.wd}|${b.id}' class='x' aria-label='Termin löschen'>✕</button>`:''}</li>`}).join('')||`<li class='text-sm py-2' style='color:var(--mut)'>Nichts geplant. Trag unten einen Termin ein.</li>`}</ul>
+ <form data-form='plan' class='grid grid-cols-2 md:grid-cols-[110px_110px_1fr_auto] gap-2 mt-3'><input type='hidden' name='d' value='${wd}'><input name='t' type='time' class='inp' aria-label='Start' required><select name='u' class='inp' aria-label='Dauer'>${[[30,'30 Min'],[45,'45 Min'],[60,'1 Std'],[90,'1,5 Std'],[120,'2 Std'],[180,'3 Std']].map(([v,l])=>`<option value='${v}' ${v===90?'selected':''}>${l}</option>`).join('')}</select><input name='x' class='inp col-span-2 md:col-span-1' placeholder='Termin jeden ${WDL[wdi(k)]}, z. B. Fußball' autocomplete='off' aria-label='Termin'><button class='btn col-span-2 md:col-span-1'>Hinzufügen</button></form></div>`}
+function dpView(){const k=tp.day||T(),bl=dpBlocks(k);return dpWeek()+dpTimeline(k,bl)+dpOrbit(k,bl)+dpAgenda(k,bl)}
+setInterval(()=>{const a=document.activeElement;if(S.tab==='plan'&&tp.seg==='day'&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))&&!document.hidden)render()},60000);
+
 function render(){
   if(!views[S.tab]||!TABS.some(t=>t[0]===S.tab))S.tab='dash';
   MEMO={};hideTip();const ow=document.querySelector('.hmwrap'),osl=ow?ow.scrollLeft:null;
@@ -1932,7 +2001,7 @@ const forms={
  gym(f){const n=f.get("n").trim(),s=parseInt(f.get("s")),r=parseInt(f.get("r")),k=num(f.get("k"));
   if(!n||!(s>0)||!(r>0)||isNaN(k)){toast("Bitte alle Felder ausfüllen");return}
   addGym(n,s,r,k);commit("Übung eingetragen")},
- plan(f){const x=f.get("x").trim();if(!x)return;S.plan[f.get("d")]=S.plan[f.get("d")]||[];S.plan[f.get("d")].push({id:uid(),time:f.get("t"),text:x});commit("Eintrag hinzugefügt")},
+ plan(f){const x=f.get("x").trim();if(!x)return;S.plan[f.get("d")]=S.plan[f.get("d")]||[];S.plan[f.get("d")].push(Object.assign({id:uid(),time:f.get("t"),text:x},+f.get("u")>0?{dur:+f.get("u")}:{}));commit("Eintrag hinzugefügt")},
  quick(f){
   const q=f.get("q").trim();if(!q)return;let m;
   if((m=q.match(/^(?:spar(?:en)?|einzahl\w*)\s+([\d.,]+)\s*(?:€|eur|euro)?\s*(?:für|in|auf|ins)?\s*(.*)$/i))||(m=q.match(/^\+\s*([\d.,]+)\s*(?:€|eur|euro)\s*(?:für|in|auf|ins)?\s*(.*)$/i))){const s=findSave(m[2]),a=num(m[1]);if(!s){toast('Leg zuerst ein Sparziel an');return}if(!(a>0)){toast('Betrag nicht erkannt');return}commit(deposit(s,a,'Quick Input'));return}
