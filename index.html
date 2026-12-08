@@ -245,6 +245,7 @@ body.fxlock{overflow:hidden}#fxov{position:fixed;inset:0;z-index:80}.fxbg{positi
 .fxmv{display:block;margin-bottom:16px}.fxtag{font-size:11px;font-weight:600;color:#64748b;margin:0 0 6px 6px}.fxtag span{font-weight:500;color:#94a3b8}
 .fxhl{animation:fxhl 1.6s ease}@keyframes fxhl{0%,40%{box-shadow:0 0 0 3px #111,0 20px 40px -20px rgba(0,0,0,.4)}100%{box-shadow:none}}
 @media(max-width:640px){.fxsheet{top:8px;max-height:calc(100vh - 90px);border-radius:22px}#fxbtn span{display:none}#fxbtn{padding:0 10px}}
+.glbar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#e5e7eb,#cbd5e1)}.glbar i{position:absolute;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.95)}.glbar b{position:absolute;top:50%;width:14px;height:14px;border-radius:99px;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}.glst{padding:12px 14px;border-radius:18px;background:rgba(17,17,17,.035)}.glcard details summary{list-style:none}.glcard details summary::before{content:'▸ ';color:#94a3b8}.glcard details[open] summary::before{content:'▾ '}
 </style>
 </head>
 <body>
@@ -262,7 +263,7 @@ body.fxlock{overflow:hidden}#fxov{position:fixed;inset:0;z-index:80}.fxbg{positi
 const TABS=[["dash","Übersicht","M3 12l9-9 9 9M5 10v10h14V10","Home"],["health","Health","M12 21s-8-5.5-8-11a4.5 4.5 0 018-2.7A4.5 4.5 0 0120 10c0 5.5-8 11-8 11z"],["gym","Gym","M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"],["stats","Insights","M4 20V11M10 20V5M16 20v-6M21 20H3","Stats"],["goals","Ziele & Finanzen","M12 3a9 9 0 100 18 9 9 0 000-18zM12 7a5 5 0 100 10 5 5 0 000-10zM12 11a1 1 0 100 2 1 1 0 000-2z","Ziele"],["plan","Plan","M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"],["focus","Fokus & Mind","M12 8v4l3 2M12 3a9 9 0 100 18 9 9 0 000-18z","Mind"]];
 const DAYS=[["Mo","Montag"],["Di","Dienstag"],["Mi","Mittwoch"],["Do","Donnerstag"],["Fr","Freitag"]];
 const KEY="lifeDashboard.v1";
-const DEF=()=>({tab:"dash",waterGoal:3,water:{},weights:{},sleep:{},reminders:[],mails:[],mood:{},focus:{},wx:null,gq:'is:important is:unread newer_than:7d in:inbox',gitems:[],gat:0,gimp:[],gcat:{},vip:'lehrer, chef, schulleitung',bat:0,bday:'',workouts:[],active:null,customEx:[],scoreLog:{},targetWeight:null,gymGoal:3,habits:[],hlog:{},notes:[],chrono:{wake:'07:00',type:'neutral',need:8},wake:{},focusLog:[],revSeen:'',draw:{},customPlans:[],tt:{per:[['08:00','08:45'],['08:50','09:35'],['09:55','10:40'],['10:45','11:30'],['11:50','12:35'],['12:40','13:25'],['13:30','14:15'],['14:20','15:05']].map(([f,t])=>({f,t})),subj:[],cells:{}},mu:{sessions:[],gtg:{},gtgCfg:{pull:{reps:null,target:8},dip:{reps:null,target:6}},notes:{},best:{}},goals:[],savings:[],saveDef:'',vzk:[['☕','Coffee to go',3.5],['🍔','Fast Food',9],['🛍️','Impulskauf',20],['🚕','Taxi statt Bahn',12],['🎮','In-Game-Kauf',5]],_ts:{},_sh:{},loc:{name:'Hamburg',lat:53.5511,lon:9.9937},suppList:["Creatin","Protein","Vitamin D3","Omega 3"],supps:{},gym:[],plan:{Mo:[],Di:[],Mi:[],Do:[],Fr:[]},todos:[],fx:{place:{},use:{},since:''}});
+const DEF=()=>({tab:"dash",waterGoal:3,water:{},weights:{},sleep:{},reminders:[],mails:[],mood:{},focus:{},wx:null,gq:'is:important is:unread newer_than:7d in:inbox',gitems:[],gat:0,gimp:[],gcat:{},vip:'lehrer, chef, schulleitung',bat:0,bday:'',workouts:[],active:null,customEx:[],scoreLog:{},targetWeight:null,gymGoal:3,habits:[],hlog:{},notes:[],chrono:{wake:'07:00',type:'neutral',need:8},wake:{},focusLog:[],revSeen:'',draw:{},customPlans:[],tt:{per:[['08:00','08:45'],['08:50','09:35'],['09:55','10:40'],['10:45','11:30'],['11:50','12:35'],['12:40','13:25'],['13:30','14:15'],['14:20','15:05']].map(([f,t])=>({f,t})),subj:[],cells:{}},mu:{sessions:[],gtg:{},gtgCfg:{pull:{reps:null,target:8},dip:{reps:null,target:6}},notes:{},best:{}},goals:[],savings:[],saveDef:'',vzk:[['☕','Coffee to go',3.5],['🍔','Fast Food',9],['🛍️','Impulskauf',20],['🚕','Taxi statt Bahn',12],['🎮','In-Game-Kauf',5]],_ts:{},_sh:{},loc:{name:'Hamburg',lat:53.5511,lon:9.9937},suppList:["Creatin","Protein","Vitamin D3","Omega 3"],supps:{},gym:[],plan:{Mo:[],Di:[],Mi:[],Do:[],Fr:[]},todos:[],glv:{},fx:{place:{},use:{},since:''}});
 let S=DEF();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(DEF(),JSON.parse(r))}catch(e){}
 S.draw={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('lifeDashboard.draw.'))S.draw[k.slice(19)]=localStorage.getItem(k)}}catch(e){}
@@ -413,7 +414,7 @@ function gymStart(){const now=new Date(),mon=new Date(now);mon.setDate(now.getDa
  <div class='flex flex-wrap gap-2 mb-3'>${Object.keys(MG).map(m=>`<button data-act='gyMg' data-arg='${m}' class='chipb ${sel.includes(m)?'on':''}'>${m}</button>`).join('')}</div>
  <button data-act='gyStartMg' class='btn w-full mb-6' style='height:52px;font-size:16px' ${sel.length?'':'disabled'}>${sel.length?'Training starten · '+esc(sel.join(' + ')):'Muskelgruppen wählen'}</button>
  <div class='lbl mb-2'>Letzte Workouts</div>${ws.map(wCard).join('')||`<div class='card text-sm' style='color:var(--mut)'>Noch kein Workout gespeichert. Starte oben dein erstes.</div>`}`}
-views.gym=()=>S.active?activeView():gySeg()+(ui.gyTab==='mu'?muView():gymStart());
+views.gym=()=>S.active?activeView():gySeg()+(ui.gyTab==='mu'?muView():B('gymlevel',gymLevelCard)+gymStart());
 const GYACT={
  gyStart(i){const p=PLANS[+i];startWorkout(p[0]==='Frei'?'Freies Training':p[0],p[2])},
  gyMg(m){const i=gy.mg.indexOf(m);if(i>=0)gy.mg.splice(i,1);else gy.mg.push(m);render()},
@@ -1699,7 +1700,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tp.sel){tp.sel=null
 
 /* ===== Cloud-Sync (db-Capability, privat pro Konto, Abgleich über alle Geräte) ===== */
 var synced=false,col=null,pushTimer=0,pushing=false,pushAgain=false,pendRender=false,gotSnap=false,syncSt='local',syncErr='',syncAt=0,infl={};
-const SL={prefs:['waterGoal','loc','vip','gq','suppList','customEx','targetWeight','gymGoal'],logs:['scoreLog'],habits:['habits','hlog'],notes:['notes'],chrono:['chrono','wake','focusLog','revSeen'],mu:['mu'],tt:['tt'],goals:['goals'],cplans:['customPlans'],savings:['savings','saveDef','vzk'],water:['water'],weights:['weights'],sleep:['sleep'],supps:['supps'],mood:['mood'],focus:['focus'],reminders:['reminders'],mails:['mails'],gimp:['gimp'],gcat:['gcat'],plan:['plan'],todos:['todos'],fx:['fx'],active:['active']};
+const SL={prefs:['glv','waterGoal','loc','vip','gq','suppList','customEx','targetWeight','gymGoal'],logs:['scoreLog'],habits:['habits','hlog'],notes:['notes'],chrono:['chrono','wake','focusLog','revSeen'],mu:['mu'],tt:['tt'],goals:['goals'],cplans:['customPlans'],savings:['savings','saveDef','vzk'],water:['water'],weights:['weights'],sleep:['sleep'],supps:['supps'],mood:['mood'],focus:['focus'],reminders:['reminders'],mails:['mails'],gimp:['gimp'],gcat:['gcat'],plan:['plan'],todos:['todos'],fx:['fx'],active:['active']};
 const wkm=w=>String(w.date||'').slice(0,7);
 const okName=n=>typeof n==='string'&&(Object.prototype.hasOwnProperty.call(SL,n)||/^w_\d{4}-\d{2}$/.test(n)||/^dr_[\w-]+$/.test(n));
 const shash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+s.length};
@@ -2114,6 +2115,7 @@ const FX=[
  ['supps','💊','Supplements','health','block','creatin protein vitamin omega',()=>hSuppCard(),1],
  ['gym:wo','🏋️','Workouts','gym','seg','training starten übungen sätze'],
  ['gym:mu','🧗','Muscle-Up Route','gym','seg','muscle up klimmzug dips gtg'],
+ ['gymlevel','💪','Kraft-Level','gym','block','level stärke perzentil vergleich kraftstandard rang prozent',()=>gymLevelCard(),1],
  ['review','📝','Wochenrückblick','stats','block','review woche rückblick bericht',()=>autoReviewCard(),1],
  ['heatmap','🟩','Jahres-Heatmap','stats','block','kalender jahr heatmap tage'],
  ['pattern','🔍','Muster & Zusammenhänge','stats','block','muster korrelation zusammenhang'],
@@ -2239,6 +2241,67 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{const x=e.target.closest('[data-fx]');if(x)fxUse(x.dataset.fx)},true);
 document.addEventListener('submit',e=>{const x=e.target.closest('[data-fx]');if(x)fxUse(x.dataset.fx)},true);
 
+/* ===== Kraft-Level: Vergleich mit Kraftstandards (Strength Level, Stand 12/2026) ===== */
+// [key, Name, Regex, Typ (w=Gewicht, bw=Körpergewicht), Gruppe, Männer @80 kg (Anfänger..Elite, 1RM kg), Frauen @60 kg oder null]
+const GLX=[
+ ['incl','Schrägbankdrücken',/schr[äa]g/i,'w','Brust',[46,62,80,102,124],[16,25,39,54,72]],
+ ['bench','Bankdrücken',/bankdr|bench/i,'w','Brust',[56,75,98,124,151],[19,31,47,66,88]],
+ ['chest','Brustdrücken (Maschine)',/brustdr|chest ?press/i,'w','Brust',[34,56,86,121,161],null],
+ ['rfly','Reverse Flys',/reverse|rear ?delt/i,'w','Schultern',[25,42,64,90,120],null],
+ ['fly','Butterfly / Fliegende',/butterfly|fliegend|\bfly/i,'w','Brust',[37,58,85,118,154],null],
+ ['dips','Dips',/dips/i,'bw','Brust',[83,104,129,158,189],[45,59,77,97,119]],
+ ['squat','Kniebeugen',/kniebeug|squat/i,'w','Beine',[75,101,132,168,206],[32,49,72,99,129]],
+ ['dl','Kreuzheben',/^(?!.*rum).*(kreuzheb|deadlift)/i,'w','Beine',[89,119,155,196,239],[40,60,86,116,149]],
+ ['lp','Beinpresse',/beinpress|leg ?press/i,'w','Beine',[96,153,227,316,414],null],
+ ['ohp','Schulterdrücken',/schulterdr|overhead|military/i,'w','Schultern',[33,46,62,81,101],[12,20,31,43,57]],
+ ['lat','Seitheben',/seitheb|lateral/i,'w','Schultern',[4,9,16,24,34],null],
+ ['brow','Langhantelrudern',/langhantelrud|barbell row/i,'w','Rücken',[48,66,88,114,141],[18,29,43,59,78]],
+ ['crow','Rudern (Kabel/Maschine)',/rudern|row/i,'w','Rücken',[41,60,84,112,142],null],
+ ['pull','Latziehen',/latzieh|pulldown/i,'w','Rücken',[42,60,82,107,134],null],
+ ['chin','Klimmzüge',/klimmz|pull.?up|chin/i,'bw','Rücken',[77,93,111,132,153],[44,55,68,83,98]],
+ ['push','Trizepsdrücken',/trizepsdr|pushdown/i,'w','Arme',[15,27,44,65,89],null],
+ ['curl','Bizeps-Curls',/curl/i,'w','Arme',[22,33,46,63,80],[8,14,23,34,47]]
+];
+const GLT=[['Neuling','#94a3b8','🌱'],['Einsteiger','#cd7f32','🥉'],['Solide','#9ca3af','🥈'],['Fortgeschritten','#eab308','🥇'],['Stark','#38bdf8','💎'],['Elite','#a855f7','👑']];
+const GLZ=[-1.645,-0.842,0,0.842,1.645];
+const gPhi=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const glP=()=>{S.glv=S.glv&&typeof S.glv==='object'?S.glv:{};return S.glv};
+const glAgeF=a=>{a=+a;if(!(a>=8))return 1;if(a<=13)return .62;const T={14:.7,15:.78,16:.85,17:.91,18:.95};if(T[a])return T[a];if(a<=40)return 1;return Math.max(.6,1-(a-40)*.01)};
+function glStd(x,bw){const p=glP(),fem=p.sex==='f',ref=fem?60:80,base=fem?(x[6]||x[5].map(v=>v*.55)):x[5];return base.map(v=>v*Math.pow(bw/ref,.67)*glAgeF(p.age))}
+function glZ(v,st){if(!(v>0))return -3;const L=st.map(Math.log),y=Math.log(v);let i=0;while(i<3&&y>L[i+1])i++;const z=GLZ[i]+(y-L[i])/(L[i+1]-L[i])*(GLZ[i+1]-GLZ[i]);return Math.max(-3,Math.min(3.1,z))}
+const glTier=z=>{let t=0;GLZ.forEach((g,i)=>{if(z>=g-1e-9)t=i+1});return t};
+const glBW=d=>{const k=Object.keys(S.weights||{}).filter(x=>S.weights[x]>0).sort();if(!k.length)return null;const b=d?k.filter(x=>x<=d):k;return S.weights[(b.length?b:k)[b.length?b.length-1:0]]};
+function glData(until){const bw0=glBW(),out={};if(!bw0)return out;const from=addD(until||T(),-90);
+ (S.workouts||[]).forEach(w=>{if(!w.date||w.date>(until||'9999')||w.date<from)return;const bw=glBW(w.date)||bw0;(w.exercises||[]).forEach(e=>{const x=GLX.find(g=>g[2].test(e.name||''));if(!x||(glP().skip||[]).includes(e.name))return;
+  (e.sets||[]).forEach(s=>{const r=+s.reps||0,kg=+s.kg||0;if(r<1)return;const load=x[3]==='bw'?bw+kg:kg;if(!(load>0))return;const v=load*(1+Math.min(r,12)/30);const o=out[x[0]];if(!o||v>o.e1)out[x[0]]={x,e1:v,kg,r,date:w.date,name:e.name}})})});
+ return out}
+function glCalc(until){const bw=glBW(until)||glBW(),D=glData(until),rows=Object.values(D).map(o=>{const st=glStd(o.x,bw),z=glZ(o.e1,st),t=glTier(z);return {...o,st,z,t,pct:gPhi(z)*100,pop:gPhi(z+1)*100}});
+ if(!rows.length)return {rows,bw};const z=avg(rows.map(r=>r.z));return {rows,bw,z,t:glTier(z),pct:gPhi(z)*100,pop:gPhi(z+1)*100}}
+const glFmtP=p=>p>=99.5?'99+':p<1?'<1':String(Math.round(p));
+function glNeed(r){if(r.t>=5)return null;const tgt=r.st[r.t],reps=Math.max(1,Math.min(12,r.r||5)),bw=r.x[3]==='bw'?glBW():0,load=tgt/(1+reps/30)-bw;return {tier:GLT[r.t+1][0],e1:tgt,load,reps,bw:r.x[3]==='bw'}}
+function glSpeed(r){const s=(S.workouts||[]).filter(w=>(w.exercises||[]).some(e=>r.x[2].test(e.name||''))).map(w=>w.date).sort();if(s.length<3)return null;const old=glCalc(addD(T(),-28)).rows.find(q=>q.x[0]===r.x[0]);if(!old||!(r.e1>old.e1))return null;const perW=(r.e1-old.e1)/4,n=glNeed(r);if(!n)return null;return Math.max(1,Math.ceil((n.e1-r.e1)/perW))}
+function gymLevelCard(){const p=glP(),C=2*Math.PI*46;
+ const setup=`<div class='flex flex-wrap items-center gap-2 mt-3'><span class='text-xs' style='color:var(--mut)'>Vergleichsgruppe:</span>${[['m','Männer'],['f','Frauen']].map(([k,l])=>`<button data-act='glSex' data-arg='${k}' class='chipb ${p.sex===k?'on':''}' style='padding:5px 12px;font-size:12px'>${l}</button>`).join('')}<form data-form='glAge' class='flex items-center gap-1.5'><input name='a' class='inp' inputmode='numeric' placeholder='Alter' value='${p.age||''}' style='width:76px;padding:6px 10px;font-size:13px' aria-label='Alter'><button class='ghost' style='padding:5px 10px;font-size:12px'>OK</button></form></div>`;
+ if(!glBW())return `<div class='card mb-4'><div class='font-semibold'>💪 Kraft-Level</div><div class='text-sm mt-1' style='color:var(--mut)'>Trag dein Körpergewicht unter Health ein. Dann vergleiche ich deine Bestleistungen mit Kraftstandards.</div></div>`;
+ if(!p.sex)return `<div class='card mb-4'><div class='font-semibold'>💪 Kraft-Level</div><div class='text-sm mt-1' style='color:var(--mut)'>Wie stark bist du im Vergleich? Ich rechne deine Bestwerte in Prozent um: stärker als X % der Trainierenden und grob geschätzt der Bevölkerung. Dafür brauche ich die Vergleichsgruppe und am besten dein Alter, weil Kraftstandards sich nach Geschlecht und Alter unterscheiden.</div>${setup}</div>`;
+ const c=glCalc();if(!c.rows.length)return `<div class='card mb-4'><div class='font-semibold'>💪 Kraft-Level</div><div class='text-sm mt-1' style='color:var(--mut)'>Noch keine passenden Übungen in den letzten 90 Tagen. Bankdrücken, Latziehen, Rudern, Klimmzüge, Dips und viele mehr werden automatisch erkannt.</div>${setup}</div>`;
+ const old=glCalc(addD(T(),-30)),dP=old.rows.length?c.pct-old.pct:null,tt=GLT[c.t],nx=GLT[c.t+1],lo=c.t?GLZ[c.t-1]:-3,hi=c.t<5?GLZ[c.t]:3.1,prog=Math.max(0,Math.min(1,(c.z-lo)/(hi-lo)));
+ const grp={};c.rows.forEach(r=>(grp[r.x[4]]=grp[r.x[4]]||[]).push(r.z));const G=Object.entries(grp).map(([g,a])=>[g,avg(a)]).sort((a,b)=>b[1]-a[1]);
+ const rows=[...c.rows].sort((a,b)=>b.z-a.z).map(r=>{const n=glNeed(r),sp=glSpeed(r),T0=GLT[r.t],pos=Math.max(0,Math.min(100,(r.z+3)/6.1*100));
+  return `<li class='py-3' style='border-top:1px solid var(--line)'><div class='flex items-center gap-2'><span class='text-sm font-semibold flex-1 min-w-0 truncate'>${esc(r.name)}</span><span class='pill' style='background:${T0[1]}22;border-color:${T0[1]}55;color:#111;font-size:11px'>${T0[2]} ${T0[0]}</span><b class='text-sm tabular-nums' style='min-width:46px;text-align:right'>${glFmtP(r.pct)} %</b><button data-act='glSkip' data-arg='${esc(r.name)}' class='x' title='Nicht ins Level einrechnen (z. B. andere Maschine oder Kurzhantel)' aria-label='${esc(r.name)} nicht werten'>✕</button></div>
+  <div class='glbar mt-2'>${GLZ.map(z=>`<i style='left:${((z+3)/6.1*100).toFixed(1)}%'></i>`).join('')}<b style='left:${pos.toFixed(1)}%;background:${T0[1]}'></b></div>
+  <div class='text-[11px] mt-1.5' style='color:var(--mut)'>${r.x[3]==='bw'?`${r.r} Wdh.${r.kg?' mit +'+fmt(r.kg)+' kg':''}`:`${fmt(r.kg)} kg × ${r.r}`} · 1RM ≈ ${Math.round(r.e1)} kg${r.x[3]==='bw'?' (inkl. Körper)':''} · stärker als ~${glFmtP(r.pop)} % der Bevölkerung${n?` · <span style='color:#111'>${n.bw?(n.load<=0?`${n.reps} Wdh.`:`${n.reps} Wdh. mit +${fmt(Math.ceil(n.load*2)/2)} kg`):`${fmt(Math.ceil(n.load*2)/2)} kg × ${n.reps}`} → ${n.tier}${sp?` (bei deinem Tempo ~${sp} Wo.)`:''}</span>`:''}</div></li>`}).join('');
+ return `<div class='card mb-4 glcard'><div class='flex items-start justify-between gap-3 flex-wrap'><div><div class='lbl'>Kraft-Level</div><div class='text-xs mt-1' style='color:var(--mut)'>Bestwerte der letzten 90 Tage · ${fmt(c.bw)} kg Körpergewicht · ${p.sex==='f'?'Frauen':'Männer'}${p.age?', '+p.age+' J.':''}</div></div><button data-act='glSet' class='ghost' style='padding:5px 10px;font-size:12px'>⚙︎ Profil</button></div>
+ ${ui.glSet?setup:''}
+ <div class='grid md:grid-cols-[auto_1fr] gap-5 items-center mt-4'><div class='flex items-center gap-4'><svg width='116' height='116' viewBox='0 0 116 116'><circle cx='58' cy='58' r='46' fill='none' stroke='rgba(17,17,17,.07)' stroke-width='10'/><circle cx='58' cy='58' r='46' fill='none' stroke='${tt[1]}' stroke-width='10' stroke-linecap='round' stroke-dasharray='${(C*c.pct/100).toFixed(1)} ${C.toFixed(1)}' transform='rotate(-90 58 58)'/><text x='58' y='54' text-anchor='middle' font-size='26' font-weight='700' fill='#111'>${glFmtP(c.pct)}</text><text x='58' y='72' text-anchor='middle' font-size='10' fill='#64748b'>Perzentil</text></svg>
+  <div><div class='text-2xl'>${tt[2]}</div><div class='text-lg font-semibold leading-tight'>${tt[0]}</div><div class='text-xs mt-1' style='color:var(--mut)'>Level ${Math.max(1,Math.round(c.pct))} von 100</div>${dP!=null&&Math.abs(dP)>=.5?`<div class='text-xs mt-1 font-semibold' style='color:${dP>0?'#16a34a':'#dc2626'}'>${dP>0?'▲':'▼'} ${fmt(Math.abs(dP),1)} Punkte in 30 Tagen</div>`:''}</div></div>
+  <div class='grid grid-cols-2 gap-3'><div class='glst'><div class='text-2xl font-semibold'>${glFmtP(c.pct)} %</div><div class='text-xs' style='color:var(--mut)'>der Trainierenden schwächer als du</div></div><div class='glst'><div class='text-2xl font-semibold'>~${glFmtP(c.pop)} %</div><div class='text-xs' style='color:var(--mut)'>der Bevölkerung schwächer (Schätzung)</div></div>
+  <div class='col-span-2'><div class='flex justify-between text-[11px] mb-1' style='color:var(--mut)'><span>${tt[0]}</span><span>${nx?nx[2]+' '+nx[0]:'Gipfel erreicht'}</span></div><div class='bar'><i style='width:${(prog*100).toFixed(0)}%;background:${tt[1]}'></i></div></div></div></div>
+ ${G.length>1?`<div class='flex flex-wrap gap-2 mt-4'>${G.map(([g,z],i)=>`<span class='pill' style='font-size:12px;${i===0?'background:#111;color:#fff;border-color:#111':''}'>${i===0?'💪 ':i===G.length-1?'🎯 ':''}${g} ${glFmtP(gPhi(z)*100)} %</span>`).join('')}</div><div class='text-xs mt-2' style='color:var(--mut)'>Stärkste Gruppe: <b style='color:#111'>${G[0][0]}</b>. Am meisten Luft nach oben: <b style='color:#111'>${G[G.length-1][0]}</b>, dort bringt dir eine Extra-Einheit am meisten.</div>`:''}
+ <details class='mt-4' ${ui.glOpen?'open':''} ontoggle='ui.glOpen=this.open'><summary class='text-sm font-semibold cursor-pointer'>Alle Übungen (${c.rows.length})</summary><ul class='mt-1'>${rows}</ul>${(p.skip||[]).length?`<div class='text-xs mt-2' style='color:var(--mut)'>Nicht gewertet: ${p.skip.map(n=>`<button data-act='glUnskip' data-arg='${esc(n)}' class='pill' style='font-size:11px;margin:2px'>${esc(n)} ↺</button>`).join('')}</div>`:''}<div class='text-[11px] mt-2' style='color:var(--mut)'>Passt ein Wert nicht, weil z. B. Kurzhanteln pro Hand eingetragen sind oder die Maschine ungewöhnlich ist? Mit ✕ nimmst du die Übung aus der Wertung.</div></details>
+ <div class='text-[11px] mt-3' style='color:var(--mut)'>Grundlage: Kraftstandards von strengthlevel.com, umgerechnet auf dein Körpergewicht${p.age?' und Alter':''}. 1RM geschätzt nach Epley. Maschinenwerte schwanken je nach Gerät, „Bevölkerung“ ist eine grobe Schätzung.</div></div>`}
+Object.assign(act,{glSkip(n){const p=glP();p.skip=[...new Set([...(p.skip||[]),n])];commit(n+' wird nicht mehr gewertet')},glUnskip(n){const p=glP();p.skip=(p.skip||[]).filter(x=>x!==n);commit()},glSex(k){glP().sex=k==='f'?'f':'m';ui.glSet=false;commit()},glSet(){ui.glSet=!ui.glSet;render()}});
+forms.glAge=f=>{const a=parseInt(f.get('a'));glP().age=a>=8&&a<=99?a:null;ui.glSet=false;commit(glP().age?'Alter gespeichert':'Alter entfernt')};
 render();
 initSync();setInterval(gyTick,1000);
 </script>
